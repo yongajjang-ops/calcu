@@ -232,6 +232,15 @@
             flex-shrink: 0;
         }
 
+        .compound-error {
+            font-size: 0.85rem;
+            color: #d32f2f;
+        }
+
+        .compound-error:empty {
+            display: none;
+        }
+
         .compound-btn {
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             color: #fff;
@@ -339,19 +348,20 @@
         <div class="compound-form">
             <div class="form-row">
                 <label>원금</label>
-                <input type="text" id="cpPrincipal" placeholder="" inputmode="numeric">
+                <input type="text" id="cpPrincipal" placeholder="" inputmode="decimal">
                 <span class="unit">원</span>
             </div>
             <div class="form-row">
                 <label>연이율</label>
-                <input type="number" id="cpRate" placeholder="" min="0" step="0.1">
+                <input type="number" id="cpRate" placeholder="" min="0" max="100" step="0.1">
                 <span class="unit">%</span>
             </div>
             <div class="form-row">
                 <label>기간</label>
-                <input type="number" id="cpYears" placeholder="" min="1">
+                <input type="number" id="cpYears" placeholder="" min="1" max="100">
                 <span class="unit">년</span>
             </div>
+            <div class="compound-error" id="cpError" role="alert"></div>
             <button class="compound-btn" onclick="calcCompound()">계산하기</button>
         </div>
         <div class="compound-result" id="cpResult" style="display:none">
@@ -371,12 +381,28 @@
     </div>
 
     <script>
-        // 원금 쉼표 포맷
+        // 입력 상한
+        const CP_MAX_RATE = 100;   // 연이율 (%)
+        const CP_MAX_YEARS = 100;  // 기간 (년)
+
+        // 원금 쉼표 포맷 (소수점은 둘째 자리까지 유지)
         const cpPrincipalEl = document.getElementById('cpPrincipal');
         cpPrincipalEl.addEventListener('input', () => {
-            const raw = cpPrincipalEl.value.replace(/,/g, '').replace(/[^0-9]/g, '');
-            cpPrincipalEl.value = raw === '' ? '' : parseInt(raw).toLocaleString();
+            const raw = cpPrincipalEl.value.replace(/[^0-9.]/g, '');
+            if (raw === '') {
+                cpPrincipalEl.value = '';
+                return;
+            }
+            const [intPart, ...decParts] = raw.split('.');
+            // 큰 수도 자릿수가 바뀌지 않도록 문자열 그대로 쉼표를 넣는다
+            const intText = (intPart.replace(/^0+/, '') || '0').replace(/\B(?=(\d{3})+$)/g, ',');
+            cpPrincipalEl.value = decParts.length ? intText + '.' + decParts.join('').slice(0, 2) : intText;
         });
+
+        function showCompoundError(message) {
+            document.getElementById('cpError').textContent = message;
+            document.getElementById('cpResult').style.display = 'none';
+        }
 
         function calcCompound() {
             const rawP = document.getElementById('cpPrincipal').value.replace(/,/g, '');
@@ -385,22 +411,42 @@
             const n = parseFloat(document.getElementById('cpYears').value);
 
             if (isNaN(P) || isNaN(r) || isNaN(n) || P <= 0 || r < 0 || n <= 0) {
-                alert('금액, 연이율, 기간을 올바르게 입력해주세요.');
+                showCompoundError('금액, 연이율, 기간을 올바르게 입력해주세요.');
+                return;
+            }
+            if (r > CP_MAX_RATE) {
+                showCompoundError(`연이율은 ${CP_MAX_RATE}% 이하로 입력해주세요.`);
+                return;
+            }
+            if (n > CP_MAX_YEARS) {
+                showCompoundError(`기간은 ${CP_MAX_YEARS}년 이하로 입력해주세요.`);
                 return;
             }
 
             const A = P * Math.pow(1 + r / 100, n);
+            // 이보다 큰 금액은 원 단위까지 정확히 표시할 수 없다
+            if (A > Number.MAX_SAFE_INTEGER) {
+                showCompoundError('금액이 너무 커서 계산할 수 없어요. 값을 줄여주세요.');
+                return;
+            }
+
             const interest = A - P;
-            const fmt = v => Math.round(v).toLocaleString() + '원';
+            // 원금에 소수가 있을 때만 결과도 소수 둘째 자리까지 표시
+            const digits = Number.isInteger(P) ? 0 : 2;
+            const fmt = v => (digits ? v : Math.round(v)).toLocaleString(undefined, { maximumFractionDigits: digits }) + '원';
 
             document.getElementById('cpResP').textContent = fmt(P);
             document.getElementById('cpResI').textContent = fmt(interest);
             document.getElementById('cpResA').textContent = fmt(A);
+            document.getElementById('cpError').textContent = '';
             document.getElementById('cpResult').style.display = 'block';
         }
 
-        // 엔터 키로 계산
+        // 엔터 키로 계산, 값을 고치면 안내 문구 지우기
         ['cpPrincipal', 'cpRate', 'cpYears'].forEach(id => {
+            document.getElementById(id).addEventListener('input', () => {
+                document.getElementById('cpError').textContent = '';
+            });
             document.getElementById(id).addEventListener('keydown', e => {
                 if (e.key === 'Enter') calcCompound();
             });
