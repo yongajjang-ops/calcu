@@ -378,14 +378,17 @@
             cpPrincipalEl.value = raw === '' ? '' : parseInt(raw).toLocaleString();
         });
 
-        function calcCompound() {
+        // showAlert: 버튼·엔터로 계산할 때만 안내창을 띄우고, 입력 중에는 조용히 갱신
+        function calcCompound(showAlert = true) {
             const rawP = document.getElementById('cpPrincipal').value.replace(/,/g, '');
             const P = parseFloat(rawP);
             const r = parseFloat(document.getElementById('cpRate').value);
             const n = parseFloat(document.getElementById('cpYears').value);
 
             if (isNaN(P) || isNaN(r) || isNaN(n) || P <= 0 || r < 0 || n <= 0) {
-                alert('금액, 연이율, 기간을 올바르게 입력해주세요.');
+                // 이전 입력의 결과가 남지 않도록 숨김
+                document.getElementById('cpResult').style.display = 'none';
+                if (showAlert) alert('금액, 연이율, 기간을 올바르게 입력해주세요.');
                 return;
             }
 
@@ -399,9 +402,11 @@
             document.getElementById('cpResult').style.display = 'block';
         }
 
-        // 엔터 키로 계산
+        // 값이 바뀌면 바로 갱신, 엔터 키로 계산
         ['cpPrincipal', 'cpRate', 'cpYears'].forEach(id => {
-            document.getElementById(id).addEventListener('keydown', e => {
+            const el = document.getElementById(id);
+            el.addEventListener('input', () => calcCompound(false));
+            el.addEventListener('keydown', e => {
                 if (e.key === 'Enter') calcCompound();
             });
         });
