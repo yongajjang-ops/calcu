@@ -298,11 +298,19 @@
         }
 
         .slider-range {
+            position: relative;
             display: flex;
             justify-content: space-between;
             padding: 0 44px;
             font-size: 0.75rem;
             color: #666;
+        }
+
+        /* 원금 슬라이더의 1억원 위치 (140칸 중 100번째 칸, 손잡이 폭 26px) */
+        .slider-mark {
+            position: absolute;
+            left: calc(44px + 13px + (100% - 88px - 26px) * 99 / 139);
+            transform: translateX(-50%);
         }
 
         .compound-result {
@@ -528,11 +536,11 @@
                     <output id="cpPrincipalValue" for="cpPrincipal"></output>
                 </div>
                 <div class="slider-control">
-                    <button type="button" class="slider-step" data-for="cpPrincipal" data-dir="-1" aria-label="원금 100만원 줄이기">−</button>
-                    <input type="range" id="cpPrincipal" min="1000000" max="500000000" step="1000000" value="10000000" autocomplete="off">
-                    <button type="button" class="slider-step" data-for="cpPrincipal" data-dir="1" aria-label="원금 100만원 늘리기">+</button>
+                    <button type="button" class="slider-step" data-for="cpPrincipal" data-dir="-1" aria-label="원금 줄이기">−</button>
+                    <input type="range" id="cpPrincipal" min="1" max="140" step="1" value="10" autocomplete="off">
+                    <button type="button" class="slider-step" data-for="cpPrincipal" data-dir="1" aria-label="원금 늘리기">+</button>
                 </div>
-                <div class="slider-range"><span>100만원</span><span>5억원</span></div>
+                <div class="slider-range"><span>100만원</span><span class="slider-mark">1억</span><span>5억원</span></div>
             </div>
             <div class="slider-row">
                 <div class="slider-head">
@@ -798,6 +806,12 @@
             return { render };
         })();
 
+        // 원금 슬라이더의 칸 번호를 금액으로 바꾼다
+        // 1~100칸은 100만원씩(1억원까지), 101~140칸은 1,000만원씩(5억원까지)
+        function principalAt(step) {
+            return step <= 100 ? step * 1e6 : 1e8 + (step - 100) * 1e7;
+        }
+
         // 슬라이더 옆에 보여 줄 현재 값 (원금은 만원 단위로만 움직인다)
         function formatPrincipal(won) {
             const eok = Math.floor(won / 1e8);
@@ -806,7 +820,7 @@
         }
 
         const cpSliders = {
-            cpPrincipal: formatPrincipal,
+            cpPrincipal: step => formatPrincipal(principalAt(step)),
             cpRate: v => v.toFixed(1) + '%',
             cpYears: v => v + '년'
         };
@@ -825,7 +839,7 @@
         }
 
         function calcCompound() {
-            const P = document.getElementById('cpPrincipal').valueAsNumber;
+            const P = principalAt(document.getElementById('cpPrincipal').valueAsNumber);
             const r = document.getElementById('cpRate').valueAsNumber;
             const n = document.getElementById('cpYears').valueAsNumber;
             const A = P * Math.pow(1 + r / 100, n);
