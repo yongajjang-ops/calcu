@@ -193,60 +193,116 @@
         .compound-form {
             display: flex;
             flex-direction: column;
-            gap: 10px;
+            gap: 16px;
         }
 
-        .form-row {
+        .slider-head {
             display: flex;
-            align-items: center;
-            gap: 6px;
+            justify-content: space-between;
+            align-items: baseline;
         }
 
-        .form-row label {
-            font-size: 0.8rem;
+        .slider-head label {
+            font-size: 0.85rem;
             color: #666;
-            width: 42px;
-            flex-shrink: 0;
         }
 
-        .form-row input {
-            flex: 1;
-            min-width: 0;
-            padding: 7px 8px;
-            border: 1px solid #ddd;
-            border-radius: 8px;
-            font-size: 0.95rem;
-            outline: none;
-            transition: border-color 0.2s;
-        }
-
-        .form-row input:focus {
-            border-color: #667eea;
-            box-shadow: 0 0 0 2px rgba(102, 126, 234, 0.2);
-        }
-
-        .form-row .unit {
-            font-size: 0.8rem;
-            color: #888;
-            width: 16px;
-            flex-shrink: 0;
-        }
-
-        .compound-btn {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: #fff;
-            border: none;
-            border-radius: 10px;
-            padding: 14px;
+        .slider-head output {
             font-size: 1.1rem;
             font-weight: bold;
-            cursor: pointer;
-            margin-top: 5px;
-            transition: opacity 0.2s;
+            color: #4c5fc9;
         }
 
-        .compound-btn:active {
-            opacity: 0.85;
+        .slider-control {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .slider-step {
+            flex-shrink: 0;
+            width: 36px;
+            height: 36px;
+            border: 1px solid #d9d0f5;
+            border-radius: 50%;
+            background: #f7f4ff;
+            color: #4c5fc9;
+            font-size: 1.2rem;
+            line-height: 1;
+            cursor: pointer;
+            touch-action: manipulation;
+            user-select: none;
+        }
+
+        .slider-step:active {
+            background: #e3dcf5;
+        }
+
+        .slider-step:disabled {
+            opacity: 0.4;
+            cursor: default;
+        }
+
+        .slider-control input {
+            --thumb: 26px;
+            --track: linear-gradient(to right, #667eea calc(var(--thumb) / 2 + (100% - var(--thumb)) * var(--ratio, 0)), #e3dcf5 0) center / 100% 8px no-repeat;
+            -webkit-appearance: none;
+            appearance: none;
+            flex: 1;
+            min-width: 0;
+            height: 40px;
+            background: transparent;
+            cursor: pointer;
+            touch-action: pan-y;
+            outline: none;
+        }
+
+        .slider-control input::-webkit-slider-runnable-track {
+            height: var(--thumb);
+            border-radius: 4px;
+            background: var(--track);
+        }
+
+        .slider-control input::-moz-range-track {
+            height: var(--thumb);
+            border-radius: 4px;
+            background: var(--track);
+        }
+
+        .slider-control input::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: var(--thumb);
+            height: var(--thumb);
+            border: 3px solid #667eea;
+            border-radius: 50%;
+            background: #fff;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+        }
+
+        .slider-control input::-moz-range-thumb {
+            box-sizing: border-box;
+            width: var(--thumb);
+            height: var(--thumb);
+            border: 3px solid #667eea;
+            border-radius: 50%;
+            background: #fff;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+        }
+
+        .slider-control input:focus-visible::-webkit-slider-thumb {
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.35);
+        }
+
+        .slider-control input:focus-visible::-moz-range-thumb {
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.35);
+        }
+
+        .slider-range {
+            display: flex;
+            justify-content: space-between;
+            padding: 0 44px;
+            font-size: 0.75rem;
+            color: #666;
         }
 
         .compound-result {
@@ -259,6 +315,8 @@
 
         .result-row {
             display: flex;
+            flex-wrap: wrap;
+            column-gap: 8px;
             justify-content: space-between;
             align-items: center;
             padding: 6px 0;
@@ -277,10 +335,137 @@
 
         .result-row .label {
             color: #888;
+            white-space: nowrap;
         }
 
         .result-row .value {
             font-weight: bold;
+            margin-left: auto;
+        }
+
+        /* 연도별 성장 그래프 */
+        .growth-chart {
+            margin-top: 12px;
+            padding-top: 14px;
+            border-top: 1px solid #d9d0f5;
+        }
+
+        .growth-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.8rem;
+            color: #666;
+        }
+
+        .growth-title {
+            font-size: 0.9rem;
+            font-weight: bold;
+            color: #555;
+        }
+
+        .growth-key {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 2px;
+            margin-right: 5px;
+        }
+
+        .growth-key.principal { background: #667eea; }
+        .growth-key.interest { background: #eb6834; }
+
+        .growth-readout {
+            margin: 10px 0 8px;
+            font-size: 0.8rem;
+            color: #666;
+            line-height: 1.6;
+        }
+
+        .growth-readout .line {
+            display: flex;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .growth-readout .value {
+            color: #444;
+            font-weight: bold;
+            text-align: right;
+            overflow-wrap: anywhere;
+        }
+
+        .growth-svg {
+            display: block;
+            width: 100%;
+            height: 190px;
+            cursor: pointer;
+            touch-action: pan-y;
+            outline: none;
+            border-radius: 6px;
+        }
+
+        .growth-svg:focus-visible {
+            box-shadow: 0 0 0 2px rgba(102, 126, 234, 0.5);
+        }
+
+        .growth-svg text {
+            font-size: 11px;
+            fill: #666;
+        }
+
+        .growth-svg .grid { stroke: #e3dcf5; }
+        .growth-svg .bar-principal { fill: #667eea; }
+        .growth-svg .bar-interest { fill: #eb6834; }
+        .growth-svg .bar { opacity: 0.55; }
+        .growth-svg .bar.selected { opacity: 1; }
+
+        .growth-note {
+            margin-top: 6px;
+            font-size: 0.75rem;
+            color: #666;
+            text-align: center;
+        }
+
+        .growth-table {
+            margin-top: 10px;
+            font-size: 0.8rem;
+            color: #555;
+        }
+
+        .growth-table summary {
+            cursor: pointer;
+            padding: 6px 0;
+        }
+
+        .growth-table-scroll {
+            max-height: 220px;
+            overflow: auto;
+        }
+
+        .growth-table table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.75rem;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .growth-table th,
+        .growth-table td {
+            padding: 5px 3px;
+            text-align: right;
+            white-space: nowrap;
+            border-bottom: 1px solid #e8e2f8;
+        }
+
+        .growth-table thead th {
+            position: sticky;
+            top: 0;
+            background: #f7f4ff;
+        }
+
+        .growth-table th:first-child {
+            text-align: left;
         }
 
         /* 스크롤바 스타일 */
@@ -336,75 +521,344 @@
     <!-- 복리 계산기 -->
     <div class="compound-calculator">
         <div class="compound-title">복리 계산기</div>
-        <div class="compound-form">
-            <div class="form-row">
-                <label>원금</label>
-                <input type="text" id="cpPrincipal" placeholder="" inputmode="numeric">
-                <span class="unit">원</span>
+        <div class="compound-form" id="cpForm">
+            <div class="slider-row">
+                <div class="slider-head">
+                    <label for="cpPrincipal">원금</label>
+                    <output id="cpPrincipalValue" for="cpPrincipal"></output>
+                </div>
+                <div class="slider-control">
+                    <button type="button" class="slider-step" data-for="cpPrincipal" data-dir="-1" aria-label="원금 100만원 줄이기">−</button>
+                    <input type="range" id="cpPrincipal" min="1000000" max="500000000" step="1000000" value="10000000" autocomplete="off">
+                    <button type="button" class="slider-step" data-for="cpPrincipal" data-dir="1" aria-label="원금 100만원 늘리기">+</button>
+                </div>
+                <div class="slider-range"><span>100만원</span><span>5억원</span></div>
             </div>
-            <div class="form-row">
-                <label>연이율</label>
-                <input type="number" id="cpRate" placeholder="" min="0" step="0.1">
-                <span class="unit">%</span>
+            <div class="slider-row">
+                <div class="slider-head">
+                    <label for="cpRate">연이율</label>
+                    <output id="cpRateValue" for="cpRate"></output>
+                </div>
+                <div class="slider-control">
+                    <button type="button" class="slider-step" data-for="cpRate" data-dir="-1" aria-label="연이율 0.1% 줄이기">−</button>
+                    <input type="range" id="cpRate" min="1" max="20" step="0.1" value="5" autocomplete="off">
+                    <button type="button" class="slider-step" data-for="cpRate" data-dir="1" aria-label="연이율 0.1% 늘리기">+</button>
+                </div>
+                <div class="slider-range"><span>1%</span><span>20%</span></div>
             </div>
-            <div class="form-row">
-                <label>기간</label>
-                <input type="number" id="cpYears" placeholder="" min="1">
-                <span class="unit">년</span>
+            <div class="slider-row">
+                <div class="slider-head">
+                    <label for="cpYears">기간</label>
+                    <output id="cpYearsValue" for="cpYears"></output>
+                </div>
+                <div class="slider-control">
+                    <button type="button" class="slider-step" data-for="cpYears" data-dir="-1" aria-label="기간 1년 줄이기">−</button>
+                    <input type="range" id="cpYears" min="5" max="50" step="1" value="10" autocomplete="off">
+                    <button type="button" class="slider-step" data-for="cpYears" data-dir="1" aria-label="기간 1년 늘리기">+</button>
+                </div>
+                <div class="slider-range"><span>5년</span><span>50년</span></div>
             </div>
-            <button class="compound-btn" onclick="calcCompound()">계산하기</button>
         </div>
-        <div class="compound-result" id="cpResult" style="display:none">
-            <div class="result-row">
-                <span class="label">원금</span>
-                <span class="value" id="cpResP"></span>
+        <div class="compound-result" id="cpResult">
+            <div>
+                <div class="result-row">
+                    <span class="label">원금</span>
+                    <span class="value" id="cpResP"></span>
+                </div>
+                <div class="result-row">
+                    <span class="label">이자</span>
+                    <span class="value" id="cpResI"></span>
+                </div>
+                <div class="result-row">
+                    <span class="label">최종 금액</span>
+                    <span class="value" id="cpResA"></span>
+                </div>
             </div>
-            <div class="result-row">
-                <span class="label">이자</span>
-                <span class="value" id="cpResI"></span>
-            </div>
-            <div class="result-row">
-                <span class="label">최종 금액</span>
-                <span class="value" id="cpResA"></span>
+            <div class="growth-chart" id="cpGrowth">
+                <div class="growth-head">
+                    <span class="growth-title">연도별 성장</span>
+                    <span>
+                        <span class="growth-key principal"></span>원금
+                        <span class="growth-key interest" style="margin-left:8px"></span>이자
+                    </span>
+                </div>
+                <div class="growth-readout">
+                    <div class="line">
+                        <span id="cpGrowthYear"></span>
+                        <span class="value" id="cpGrowthTotal"></span>
+                    </div>
+                    <div class="line">
+                        <span>그중 이자</span>
+                        <span class="value" id="cpGrowthInterest"></span>
+                    </div>
+                </div>
+                <svg class="growth-svg" id="cpGrowthSvg" tabindex="0" role="slider" aria-label="연도별 원금과 이자 그래프"></svg>
+                <div class="growth-note" id="cpGrowthNote"></div>
+                <details class="growth-table">
+                    <summary>연도별 금액 표</summary>
+                    <div class="growth-table-scroll">
+                        <table>
+                            <thead><tr><th>기간</th><th>이자</th><th>합계</th></tr></thead>
+                            <tbody id="cpGrowthRows"></tbody>
+                        </table>
+                    </div>
+                </details>
             </div>
         </div>
     </div>
 
     <script>
-        // 원금 쉼표 포맷
-        const cpPrincipalEl = document.getElementById('cpPrincipal');
-        cpPrincipalEl.addEventListener('input', () => {
-            const raw = cpPrincipalEl.value.replace(/,/g, '').replace(/[^0-9]/g, '');
-            cpPrincipalEl.value = raw === '' ? '' : parseInt(raw).toLocaleString();
-        });
+        const formatWon = v => Math.round(v).toLocaleString() + '원';
 
-        function calcCompound() {
-            const rawP = document.getElementById('cpPrincipal').value.replace(/,/g, '');
-            const P = parseFloat(rawP);
-            const r = parseFloat(document.getElementById('cpRate').value);
-            const n = parseFloat(document.getElementById('cpYears').value);
+        // 연도별 성장 그래프
+        const growthChart = (() => {
+            const MAX_BARS = 60;
+            const HEIGHT = 190;
+            const TOP = 8;
+            const BOTTOM = 22;
+            const LABEL_FONT = 11;
 
-            if (isNaN(P) || isNaN(r) || isNaN(n) || P <= 0 || r < 0 || n <= 0) {
-                alert('금액, 연이율, 기간을 올바르게 입력해주세요.');
-                return;
+            const box = document.getElementById('cpGrowth');
+            const svg = document.getElementById('cpGrowthSvg');
+            let points = [];
+            let principal = 0;
+            let selected = 0;
+            let layout = null;
+
+            const yearLabel = year => year.toLocaleString() + '년';
+
+            // 1, 2, 5, 10, 20, 50 … 중 min 이상인 가장 작은 수
+            function niceStep(min) {
+                const base = Math.pow(10, Math.floor(Math.log10(min)));
+                return [1, 2, 5, 10].map(m => m * base).find(v => v >= min * (1 - 1e-9));
             }
 
-            const A = P * Math.pow(1 + r / 100, n);
-            const interest = A - P;
-            const fmt = v => Math.round(v).toLocaleString() + '원';
+            // 축 눈금용 짧은 금액 (예: 1,500만, 2억)
+            function shortWon(v) {
+                if (v >= 1e20) return v.toExponential(0);
+                for (const [size, unit] of [[1e16, '경'], [1e12, '조'], [1e8, '억'], [1e4, '만']]) {
+                    if (v >= size) return (v / size).toLocaleString() + unit;
+                }
+                return v.toLocaleString();
+            }
 
-            document.getElementById('cpResP').textContent = fmt(P);
-            document.getElementById('cpResI').textContent = fmt(interest);
-            document.getElementById('cpResA').textContent = fmt(A);
-            document.getElementById('cpResult').style.display = 'block';
+            // 마지막 해를 항상 포함하고, 기간이 길면 일정한 간격으로 추린다
+            function buildPoints(P, rate, years) {
+                const whole = Math.floor(years);
+                const step = whole > MAX_BARS ? niceStep(whole / MAX_BARS) : 1;
+                const list = [];
+                for (let i = 0; i < MAX_BARS && whole - i * step > 0; i++) {
+                    list.unshift(whole - i * step);
+                }
+                if (years !== whole) list.push(years);
+                return {
+                    step,
+                    points: list.map(year => {
+                        const total = P * Math.pow(1 + rate / 100, year);
+                        return { year, total, interest: total - P };
+                    })
+                };
+            }
+
+            function add(name, attrs, text) {
+                const el = document.createElementNS('http://www.w3.org/2000/svg', name);
+                Object.entries(attrs).forEach(([key, value]) => el.setAttribute(key, value));
+                if (text !== undefined) el.textContent = text;
+                svg.appendChild(el);
+            }
+
+            // 위쪽 모서리만 둥근 막대
+            function barPath(x, y, w, h) {
+                const r = Math.min(4, w / 2, h);
+                return `M${x},${y + h}V${y + r}Q${x},${y} ${x + r},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + h}Z`;
+            }
+
+            function draw() {
+                const width = svg.clientWidth;
+                if (!width || !points.length) return;
+                svg.replaceChildren();
+                svg.setAttribute('viewBox', `0 0 ${width} ${HEIGHT}`);
+
+                const maxTotal = points[points.length - 1].total;
+                const tickStep = niceStep(maxTotal / 4);
+                const ticks = [];
+                for (let i = 0; i * tickStep <= maxTotal; i++) ticks.push(i * tickStep);
+
+                const labels = ticks.map(shortWon);
+                const left = Math.max(...labels.map(t => t.length)) * 7.5 + 10;
+                const plotH = HEIGHT - TOP - BOTTOM;
+                const baseline = TOP + plotH;
+                const y = v => baseline - (v / maxTotal) * plotH;
+
+                ticks.forEach((tick, i) => {
+                    add('line', { class: 'grid', x1: left, x2: width, y1: y(tick), y2: y(tick) });
+                    add('text', { x: left - 6, y: y(tick) + 4, 'text-anchor': 'end' }, labels[i]);
+                });
+
+                const band = (width - left) / points.length;
+                const barW = Math.min(24, band - Math.min(2, band * 0.3));
+                layout = { left, band };
+
+                points.forEach((point, i) => {
+                    const x = left + band * i + (band - barW) / 2;
+                    const splitY = y(principal);
+                    const topY = y(point.total);
+                    const interestH = splitY - topY;
+                    const state = 'bar' + (i === selected ? ' selected' : '');
+                    if (interestH < 0.5) {
+                        add('path', { class: `${state} bar-principal`, 'data-i': i, d: barPath(x, splitY, barW, baseline - splitY) });
+                        return;
+                    }
+                    // 원금과 이자 사이를 살짝 띄워 구분한다
+                    const gap = Math.min(2, interestH / 2);
+                    add('rect', { class: `${state} bar-principal`, 'data-i': i, x, y: splitY, width: barW, height: baseline - splitY });
+                    add('path', { class: `${state} bar-interest`, 'data-i': i, d: barPath(x, topY, barW, interestH - gap) });
+                });
+
+                // 연도 라벨은 마지막 해부터 겹치지 않는 간격으로 표시
+                const lastLabel = yearLabel(points[points.length - 1].year);
+                const labelW = lastLabel.length * LABEL_FONT * 0.65 + 8;
+                const every = Math.max(1, niceStep(Math.max(1, labelW / band)));
+                for (let i = points.length - 1; i >= 0; i -= every) {
+                    const half = labelW / 2 - 4;
+                    const center = Math.min(left + band * (i + 0.5), width - half);
+                    if (center - half < 0) break;
+                    add('text', { x: center, y: HEIGHT - 6, 'text-anchor': 'middle' }, yearLabel(points[i].year));
+                }
+            }
+
+            function select(index) {
+                selected = Math.max(0, Math.min(points.length - 1, index));
+                const point = points[selected];
+                svg.querySelectorAll('.bar').forEach(el => {
+                    el.classList.toggle('selected', Number(el.dataset.i) === selected);
+                });
+                document.getElementById('cpGrowthYear').textContent = yearLabel(point.year) + ' 후';
+                document.getElementById('cpGrowthTotal').textContent = formatWon(point.total);
+                document.getElementById('cpGrowthInterest').textContent = formatWon(point.interest);
+                svg.setAttribute('aria-valuemin', 0);
+                svg.setAttribute('aria-valuemax', points.length - 1);
+                svg.setAttribute('aria-valuenow', selected);
+                svg.setAttribute('aria-valuetext',
+                    `${yearLabel(point.year)} 후 ${formatWon(point.total)}, 이자 ${formatWon(point.interest)}`);
+            }
+
+            function fillTable() {
+                document.getElementById('cpGrowthRows').replaceChildren(...points.map(point => {
+                    const row = document.createElement('tr');
+                    [yearLabel(point.year), formatWon(point.interest), formatWon(point.total)].forEach((text, i) => {
+                        const cell = document.createElement(i === 0 ? 'th' : 'td');
+                        cell.textContent = text;
+                        row.appendChild(cell);
+                    });
+                    return row;
+                }));
+            }
+
+            function render(P, rate, years) {
+                const built = buildPoints(P, rate, years);
+                const drawable = built.points.every(point => Number.isFinite(point.total));
+                box.style.display = drawable ? '' : 'none';
+                points = drawable ? built.points : [];
+                if (!drawable) return;
+
+                principal = P;
+                selected = points.length - 1;
+                document.getElementById('cpGrowthNote').textContent =
+                    (built.step > 1 ? `${built.step.toLocaleString()}년 간격 · ` : '') + '막대를 누르면 그해 금액을 볼 수 있어요';
+                draw();
+                select(selected);
+                fillTable();
+            }
+
+            function selectAt(e) {
+                if (!layout || !points.length) return;
+                const x = e.clientX - svg.getBoundingClientRect().left;
+                select(Math.floor((x - layout.left) / layout.band));
+            }
+
+            svg.addEventListener('pointerdown', selectAt);
+            svg.addEventListener('pointermove', selectAt);
+            svg.addEventListener('keydown', e => {
+                const target = {
+                    ArrowLeft: selected - 1, ArrowDown: selected - 1,
+                    ArrowRight: selected + 1, ArrowUp: selected + 1,
+                    Home: 0, End: points.length - 1
+                }[e.key];
+                if (target === undefined) return;
+                e.preventDefault();
+                select(target);
+            });
+            // 표를 여닫는 Enter 키가 일반 계산기의 '='로 전달되지 않게 한다
+            box.querySelector('summary').addEventListener('keydown', e => {
+                if (e.key === 'Enter') e.stopPropagation();
+            });
+            window.addEventListener('resize', draw);
+
+            return { render };
+        })();
+
+        // 슬라이더 옆에 보여 줄 현재 값 (원금은 만원 단위로만 움직인다)
+        function formatPrincipal(won) {
+            const eok = Math.floor(won / 1e8);
+            const man = (won % 1e8) / 1e4;
+            return [eok && eok + '억', man && man.toLocaleString() + '만'].filter(Boolean).join(' ') + '원';
         }
 
-        // 엔터 키로 계산
-        ['cpPrincipal', 'cpRate', 'cpYears'].forEach(id => {
-            document.getElementById(id).addEventListener('keydown', e => {
-                if (e.key === 'Enter') calcCompound();
+        const cpSliders = {
+            cpPrincipal: formatPrincipal,
+            cpRate: v => v.toFixed(1) + '%',
+            cpYears: v => v + '년'
+        };
+
+        function updateSlider(id) {
+            const el = document.getElementById(id);
+            const value = el.valueAsNumber;
+            const min = Number(el.min);
+            const max = Number(el.max);
+            const text = cpSliders[id](value);
+            document.getElementById(id + 'Value').textContent = text;
+            el.setAttribute('aria-valuetext', text);
+            el.style.setProperty('--ratio', (value - min) / (max - min));
+            document.querySelector(`[data-for="${id}"][data-dir="-1"]`).disabled = value <= min;
+            document.querySelector(`[data-for="${id}"][data-dir="1"]`).disabled = value >= max;
+        }
+
+        function calcCompound() {
+            const P = document.getElementById('cpPrincipal').valueAsNumber;
+            const r = document.getElementById('cpRate').valueAsNumber;
+            const n = document.getElementById('cpYears').valueAsNumber;
+            const A = P * Math.pow(1 + r / 100, n);
+
+            document.getElementById('cpResP').textContent = formatWon(P);
+            document.getElementById('cpResI').textContent = formatWon(A - P);
+            document.getElementById('cpResA').textContent = formatWon(A);
+            growthChart.render(P, r, n);
+        }
+
+        // 슬라이더를 움직이면 결과와 그래프를 바로 갱신
+        Object.keys(cpSliders).forEach(id => {
+            document.getElementById(id).addEventListener('input', () => {
+                updateSlider(id);
+                calcCompound();
+            });
+            updateSlider(id);
+        });
+
+        // −/+ 버튼으로 한 칸씩 조절
+        document.querySelectorAll('.slider-step').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const el = document.getElementById(btn.dataset.for);
+                if (btn.dataset.dir === '1') el.stepUp();
+                else el.stepDown();
+                el.dispatchEvent(new Event('input'));
             });
         });
+
+        // 여기서 누른 키가 일반 계산기로 전달되지 않게 한다
+        document.getElementById('cpForm').addEventListener('keydown', e => e.stopPropagation());
+
+        calcCompound();
     </script>
 
     <script>
